@@ -38,7 +38,7 @@ AIがセリフと読みの仕様を書き、人間は声・読み・間の仕様
 | 段0 | 範囲・仕様スキーマ・公開形態・権利確認・利用条件のADR起草 | 着手準備中 |
 | 段1 | 仕様チェッカと最小実証（1文生成と数値照合） | 数値照合を実装（実音の読みは未検証） |
 | 段2 | 読み・アクセントの固定と照合 | 孤立母音の試験対で実装 |
-| 段3 | Karakuri接続と配布形（ブラウザ公開） | 未着手 |
+| 段3 | Karakuri接続と配布形（ブラウザ公開） | 未公開の技術検証。公開デモは未完了 |
 | 後段 | 歌唱バックエンド（歌詞＋音符仕様、音高・長さ・歌詞の機械照合） | 未着手（置き方はADR判断点） |
 
 声の自然さは機械判定できないため未検証として明示し、
@@ -126,3 +126,56 @@ second.json、other.json は各同名 WAV で両方一致します。WAV のハ�
 一致例も自然さは未検証で総合は保留です。所有者の耳による A/B 比較に残します。
 chibi-tts 等の読み・アクセント直接指定と Rust ネイティブ API 適合性は未検証です。
 指定を保持できない場合は採用を保留し、同じ仕様で別候補を評価します。
+
+## 段3の端末内確認（未公開）
+
+**公開デモは未完了です。** 段3全体の完了には所有者の耳による A/B 採否、
+権利・利用条件・表示、配布形の決定と公開承認が必要です。自然さ、chibi-tts 等の
+読み・アクセント直接指定、Rust ネイティブ API 適合性、ブラウザ内の性能・精度は未検証です。
+既存音声の学習・再配布権利を前提にせず、声モデル・重みは使用も転送もしません。
+
+Linux x86_64、Python 3.10 以降で実行します。Karakuri の手元のチェックアウトから
+[固定版の入力写像](https://github.com/goodnasubi/sigil-karakuri-stage/blob/7dbc1d0a25560a046a1c0ca9e68f1819ebdfc1e5/browser/karakuri-input.mjs)
+を指定します。生成先は新規ファイルに限ります。試験音とコードを含むため共有・公開しないでください。
+
+```sh
+tmp=$(mktemp -d)
+PYTHONPATH=. python3 tests/stage3.py "$tmp/listen.html" \
+  --karakuri ../sigil-karakuri-stage/browser/karakuri-input.mjs
+# file: が使えない環境では、この専用ディレクトリのみループバックで開く
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$tmp"
+```
+
+1. Chromium で生成ファイルまたは http://127.0.0.1:8000/listen.html を開き、
+   「Karakuri 入力写像を使用」を確認。サンプルで核1を試聴します。
+   `--karakuri` 省略時は未接続と表示し、写像前の値だけを確認できます。
+2. 自由入力に「青い、青い」「アオイ、アオイ」「1、2」を指定し、仕様を確認して試聴します。
+   各句の発音中にメーターが開き、間で閉じます。編集すると確認が解除されます。
+   試験語は1〜8句、核1・2のみ。対象外は未検証で停止します。
+3. 照合記録で各句の実測値を確認します。段2の compare で不一致は不合格、
+   自然さ以外に未検証があれば生成を止めます。機械項目が確認済みでも総合は保留です。
+   試聴は各句の PCM を連結する端末内合成で、連続発話の自然さは判定しません。
+
+取得は入力前の段1と同じ固定 wheel（辞書・実行ファイル・試験音源）だけです。
+取得済みなら `--wheel PATH`、段2の first.wav と second.wav があれば
+`--wav-dir DIR` を指定できます。各経路で使用前に SHA-256 を照合します
+（[wheel と WAV](checker.py)、[入力写像](tests/stage3.py)）。
+欠落・不一致時の代替取得はありません。生成した HTML を信頼の起点とし、
+CSP でスクリプトを固定して外部通信を禁止し、試聴ごとに埋め込み記録と WAV を照合します。
+入力はページ内だけで扱い、ログ・解析・サーバーへ送りません。
+
+### Karakuri への受け渡し v1
+
+[browser/player.js](browser/player.js) の synthesize は
+`{version: 1, sample_rate_hz: 22050, pcm: Int16Array, phrases: [...]}` を返します。
+モノラル PCM の先頭を0とし、各句の frames、moras[].frames、silence の各区間は
+全体のフレーム番号で終端を含みません。句には surface、reading、accent、pause_ms、
+元 WAV の sha256 と checks、各モーラには mora と f0_hz も入ります。
+最初の句は [0,17199)、次の句の最初のモーラは [17199,21609) です。
+音声は Web Audio で再生し、同じ時計から mouthAt がモーラ内1、他0の
+`{mouth_open_level: 数値}` を作り、Karakuri の applyInputs に渡します。
+入力写像は数値専用です。音声や本文を渡す必要はありません。確認範囲は入力写像までで、
+キャラクター描画は含みません。
+
+CI は Node.js 22 以降と Python で写像の受け口を模擬します。段2の生成先を使う個別確認は
+`FIXTURE_WAV="$tmp/example.wav" PYTHONPATH=.:tests python3 -m unittest test_stage3` です。
