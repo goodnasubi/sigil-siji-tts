@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>シジ • 端末内の試聴</title>
+<style>
+body{margin:4vh auto;padding:1rem;max-width:42rem;background:#faf8f3;color:#253738;font:1rem/1.7 system-ui}
+section{background:white;border-radius:1rem;padding:1.2rem;margin:1rem 0}
+h2{margin:0;font-size:1.2rem}input,button{font:inherit;padding:.4rem;border-radius:.4rem}
+button{background:#11645b;color:white;border:0;padding:.5rem 1rem}button:disabled{background:#626e70}
+input{width:10em;border:1px solid #879594}label{display:block;margin:.5rem 0}
+pre{overflow:auto;max-height:20rem}
+</style>
+<main>
+シジ / 段3　未公開・試験用 test-v1
+<h1>口パクと音声の試聴</h1>
+<section><h2>機械照合済みサンプル</h2>
+<p>青い　アオイ・核1・末尾100 ms</p>
+<button id="sample">サンプルを試聴</button></section>
+<section><h2>自由入力（試験語限定）</h2>
+<p>「青い」を1〜8句。複数句は各欄を「、」で区切ります。核は1か2です。</p>
+<label>セリフ <input id="line" value="青い" spellcheck="false" autocomplete="off"></label>
+<label>読み <input id="reading" value="アオイ" spellcheck="false" autocomplete="off"></label>
+<label>アクセント核 <input id="accent" value="2" spellcheck="false" autocomplete="off"></label>
+<button id="review">仕様を確認</button>
+<p id="summary"></p>
+<button id="play" disabled>確認した仕様で合成・試聴</button></section>
+<p id="mode"></p>
+口の開き <meter id="mouth" min="0" max="1" value="0"></meter>
+<p id="status" role="status">未検証</p>
+<details><summary>照合記録と受け渡し情報</summary><pre id="record"></pre></details>
+<p>総合は保留。自然さ（所有者の耳によるA/B比較）、実バックエンドの読み・アクセント直接指定、Rust API適合性、ブラウザ内性能・精度は未検証。所有者ゲート未了のため公開デモは未完了です。</p>
+</main>
+<template id="assets">RECORDS</template>
+<script type="module">PLAYER</script>
+</html>
