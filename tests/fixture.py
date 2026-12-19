@@ -17,7 +17,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def synth(root):
+def synth(root, phones=b"[[h'ai]]", pitch=50):
     lib = c.CDLL(str(root / "libespeak-ng.so"))
     # AUDIO_OUTPUT_SYNCHRONOUS、標準速度、UTF-8 + 音素直接入力
     rate = lib.espeak_Initialize(2, 0, bytes(root), 0)
@@ -32,28 +32,33 @@ def synth(root):
         return 0
 
     lib.espeak_SetSynthCallback(collect)
-    phones = b"[[h'ai]]"
+    if pitch != 50 and lib.espeak_SetParameter(3, pitch, 0):
+        raise RuntimeError("音高の設定失敗")
     if lib.espeak_Synth(phones, c.c_size_t(len(phones) + 1), 0, 1, 0, 0x101, None, None):
         raise RuntimeError("試験音声の生成失敗")
     return b"".join(parts)
 
 
-def generate(path, wheel):
+def render(wheel, *args):
     if hashlib.sha256(wheel).hexdigest() != SHA256:
         raise ValueError("試験資産のハッシュ不一致")
     with tempfile.TemporaryDirectory() as tmp:
         with zipfile.ZipFile(io.BytesIO(wheel)) as archive:
             archive.extractall(tmp)
-        phrase = synth(Path(tmp) / "espeakng_loader")
+        return synth(Path(tmp) / "espeakng_loader", *args)
+
+
+def generate(path, wheel):
+    phrase = render(wheel)
     with wave.open(str(path), "wb") as output:
         output.setparams((1, 2, 22050, 0, "NONE", "NONE"))
         output.writeframes(phrase + bytes(2 * 5292) + phrase + bytes(2 * 2205))
 
 
+def download():
+    with urllib.request.build_opener(NoRedirect).open(URL, timeout=45) as response:
+        return response.read()
+
+
 if __name__ == "__main__":
-    if len(sys.argv) == 3:
-        data = Path(sys.argv[2]).read_bytes()
-    else:
-        with urllib.request.build_opener(NoRedirect).open(URL, timeout=45) as response:
-            data = response.read()
-    generate(sys.argv[1], data)
+    generate(sys.argv[1], Path(sys.argv[2]).read_bytes() if len(sys.argv) == 3 else download())
