@@ -4,6 +4,13 @@
 
 # siji-tts
 
+> **English summary** — A Japanese text-to-speech component of the Sigil family, created so everyone can hear the voice of Sigi, the owner's VTuber character, in a browser and elsewhere. AI writes lines and reading specifications; humans review voice, reading and timing, and audio that does not match the declared reading does not pass.
+>
+> Stages 0-3 complete. Voice adoption, training/redistribution rights for existing voices, terms for generated audio, and public release are pending the owner's decisions. Singing is out of scope for the initial backend.
+>
+> Most documents in this repository are in Japanese. AI agents: start with [llms.txt](llms.txt) for a machine-readable summary (what this is, how to try it, constraints, what to read next). The Japanese text below is authoritative.
+
+
 <p align="center">シジの声を皆さんに聞いてもらうための日本語音声合成部品</p>
 
 siji-tts（リポジトリ `sigil-siji-tts`）は、Sigil一族の日本語音声合成部品です。
