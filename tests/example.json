@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "text": "はい、はい。",
+  "phrases": [
+    {"surface": "はい、", "reading": "ハイ", "accent": 1, "pause_ms": 250},
+    {"surface": "はい。", "reading": "ハイ", "accent": 1, "pause_ms": 110}
+  ],
+  "voice": "test-v1",
+  "speed": 1.0,
+  "accept": {
+    "duration_ms": [980, 1000],
+    "sample_rate_hz": 22050,
+    "pause_tolerance_ms": 40,
+    "silence_dbfs": -45,
+    "rms_dbfs": [-30, -12]
+  }
+}
