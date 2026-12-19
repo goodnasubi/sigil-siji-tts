@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "text": "青い",
+  "phrases": [
+    {
+      "surface": "青い",
+      "reading": "アオイ",
+      "accent": 1,
+      "pause_ms": 100
+    }
+  ],
+  "voice": "test-v1",
+  "speed": 1.0,
+  "accept": {
+    "duration_ms": [
+      778,
+      782
+    ],
+    "sample_rate_hz": 22050,
+    "pause_tolerance_ms": 10,
+    "silence_dbfs": -45,
+    "rms_dbfs": [
+      -30,
+      -12
+    ]
+  }
+}
