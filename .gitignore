@@ -5,3 +5,7 @@ models/
 *.gguf
 *.safetensors
 *.wav
+# 段4の公開物（サンプル音声とブラウザデモのモデル）は収録する
+!samples/*.wav
+!demo/models/
+!demo/models/**

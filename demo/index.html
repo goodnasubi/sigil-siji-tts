@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シジの声デモ（siji-tts）</title>
+<style>
+  body { font-family: sans-serif; margin: 2rem auto; max-width: 40rem; padding: 0 1rem; line-height: 1.7; }
+  textarea { width: 100%; font-size: 1rem; }
+  button { font-size: 1rem; padding: 0.4rem 1.2rem; }
+  #status { color: #555; }
+</style>
+</head>
+<body>
+<h1>シジの声デモ</h1>
+<p>入力した日本語を、シジの声で読み上げます。音声はこのブラウザの中で作られ、
+入力した文がサーバーへ送られることはありません。</p>
+<p>声の生成元: 参照音声は Irodori-TTS-500M-v2-VoiceDesign（MIT）で声の説明文から生成し、
+声モデルは chibi-tts（Apache-2.0）の add-voice で作りました。
+ブラウザ実行は chibi-runtime 0.6.0（Apache-2.0）と chibi-yomi（Apache-2.0）です。
+詳しくは <a href="NOTICE.md">NOTICE.md</a> と
+<a href="../VOICE-TERMS.md">声の利用条件</a> をご覧ください。</p>
+<p>読みや自然さはまだ確認中です。最終判断は人の耳で行います。</p>
+<textarea id="text" rows="3">こんにちは。シジだよ。今日はいい天気だね。</textarea>
+<p><button id="speak" disabled>読み上げる</button> <span id="status">声モデルを読み込んでいます…</span></p>
+<script type="module">
+import { load as loadTts } from "./js/tts.mjs";
+
+const status = document.getElementById("status");
+const button = document.getElementById("speak");
+let speaker = null;
+let audioContext = null;
+
+try {
+  const bytes = new Uint8Array(await (await fetch("./models/sigi-tts-int4.gguf")).arrayBuffer());
+  speaker = await loadTts(bytes, { base: "./models" });
+  status.textContent = `準備ができました（声: ${speaker.voices.join(", ")}）。`;
+  button.disabled = false;
+} catch (error) {
+  status.textContent = `読み込みに失敗しました: ${error.message}`;
+}
+
+button.addEventListener("click", async () => {
+  const text = document.getElementById("text").value.trim();
+  if (!text || !speaker) return;
+  button.disabled = true;
+  status.textContent = "音声を作っています…";
+  try {
+    const { audio, sampleRate } = speaker.speak(text, { voice: "sigi" });
+    audioContext ??= new AudioContext();
+    const buffer = audioContext.createBuffer(1, audio.length, sampleRate);
+    buffer.copyToChannel(audio, 0);
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioContext.destination);
+    source.onended = () => { button.disabled = false; status.textContent = "再生が終わりました。"; };
+    source.start();
+    status.textContent = "再生しています。";
+  } catch (error) {
+    status.textContent = `音声の作成に失敗しました: ${error.message}`;
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

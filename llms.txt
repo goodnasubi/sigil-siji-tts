@@ -6,7 +6,7 @@ This repository is part of the Sigil family. Sigil is a programming language des
 
 ## Status and constraints
 
-Stages 0-3 complete. Voice adoption, training/redistribution rights for existing voices, terms for generated audio, and public release are pending the owner's decisions. Singing is out of scope for the initial backend.
+Stages 0-4 complete. Stage 4 adds Sigi's voice (chibi-tts add-voice from an Irodori-TTS-500M-v2-VoiceDesign reference), sample audio in samples/, and a browser demo in demo/. Voice terms: VOICE-TERMS.md. Standalone weight distribution is a later decision. Singing is out of scope for the initial backend. The current verification code is Python, not yet Sigil.
 
 ## Try it
 

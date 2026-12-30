@@ -6,7 +6,7 @@
 
 > **English summary** — A Japanese text-to-speech component of the Sigil family, created so everyone can hear the voice of Sigi, the owner's VTuber character, in a browser and elsewhere. AI writes lines and reading specifications; humans review voice, reading and timing, and audio that does not match the declared reading does not pass.
 >
-> Stages 0-3 complete. Voice adoption, training/redistribution rights for existing voices, terms for generated audio, and public release are pending the owner's decisions. Singing is out of scope for the initial backend.
+> Stages 0-3 complete. Stage 4 adds Sigi's voice, made with chibi-tts `add-voice` from a reference designed with Irodori-TTS-500M-v2-VoiceDesign (MIT), plus sample audio and a browser demo. Voice terms are in VOICE-TERMS.md; standalone weight distribution is a later decision. Singing is out of scope for the initial backend. The current verification code is Python, not yet Sigil.
 >
 > Most documents in this repository are in Japanese. AI agents: start with [llms.txt](llms.txt) for a machine-readable summary (what this is, how to try it, constraints, what to read next). The Japanese text below is authoritative.
 
@@ -26,12 +26,16 @@ AIがセリフと読みの仕様を書き、人間は声・読み・間の仕様
 仕様（セリフ、読み・アクセント、声、速度・間、許容条件）を正本とし、
 音声合成の実行は交換可能なバックエンドに閉じ込めます。
 
-初期バックエンド候補は chibi-tts + chibi-yomi
-（ブラウザ内・軽量・Apache-2.0）です。ただし、シジの声の作り方
-（`add-voice` 等）、公開形態（ブラウザデモ、サンプル音声、モデル配布）、
-利用条件・ライセンスは段0のADRで判断します。既存の声
-（話し声の正本や候補、歌声）の生成物を学習データや配布物にできるかは
-権利確認が必須であり、確認なしに前提にしません。
+初期バックエンドは chibi-tts + chibi-yomi
+（ブラウザ内・軽量・Apache-2.0）です。段4で、シジの声を
+chibi-tts の `add-voice` で作り、サンプル音声（[samples/](samples/)）と
+ブラウザデモ（[demo/](demo/)）を用意しました。声の利用条件は
+[VOICE-TERMS.md](VOICE-TERMS.md) にあります。声モデル（重み）単体の配布は
+次段の判断で、現時点では行っていません。既存の話し声と歌声の生成物は
+素材に使っていません。
+
+現在の検証コードは Python です。Sigil 言語への移行は一族の前提として
+段階的に進めるもので、現時点で全部 Sigil 製ではありません。
 
 歌唱については、chibi-tts単体では歌えません（落ち着いた読み上げ専用で、
 音高・メロディ・音符長の指定がありません）。仕様正本＋交換可能
@@ -42,10 +46,11 @@ AIがセリフと読みの仕様を書き、人間は声・読み・間の仕様
 
 | 段 | 内容 | 状態 |
 |---|---|---|
-| 段0 | 範囲・仕様スキーマ・公開形態・権利確認・利用条件のADR起草 | 着手準備中 |
+| 段0 | 範囲・仕様スキーマ・公開形態・権利確認・利用条件のADR起草 | 完了 |
 | 段1 | 仕様チェッカと最小実証（1文生成と数値照合） | 数値照合を実装（実音の読みは未検証） |
 | 段2 | 読み・アクセントの固定と照合 | 孤立母音の試験対で実装 |
-| 段3 | Karakuri接続と配布形（ブラウザ公開） | 未公開の技術検証。公開デモは未完了 |
+| 段3 | Karakuri接続と配布形（ブラウザ公開） | 完了（端末内試聴の技術検証） |
+| 段4 | シジの声（D候補）を chibi-tts `add-voice` で作り、サンプル音声とブラウザデモを用意 | 完了（読み・自然さは所有者の実聴待ち） |
 | 後段 | 歌唱バックエンド（歌詞＋音符仕様、音高・長さ・歌詞の機械照合） | 未着手（置き方はADR判断点） |
 
 声の自然さは機械判定できないため未検証として明示し、
