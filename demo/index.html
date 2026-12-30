@@ -25,6 +25,7 @@
 <p><button id="speak" disabled>読み上げる</button> <span id="status">声モデルを読み込んでいます…</span></p>
 <script type="module">
 import { load as loadTts } from "./js/tts.mjs";
+import { fetchChecked } from "./js/fetch.mjs";
 
 const status = document.getElementById("status");
 const button = document.getElementById("speak");
@@ -32,7 +33,10 @@ let speaker = null;
 let audioContext = null;
 
 try {
-  const bytes = new Uint8Array(await (await fetch("./models/sigi-tts-int4.gguf")).arrayBuffer());
+  const bytes = await fetchChecked("./models/sigi-tts-int4.gguf", {
+    size: 3101632,
+    sha256: "32fba4c806f38faf243e675a27f1f8214e4a27100d22db1190fb11a425df76ef",
+  });
   speaker = await loadTts(bytes, { base: "./models" });
   status.textContent = `準備ができました（声: ${speaker.voices.join(", ")}）。`;
   button.disabled = false;
